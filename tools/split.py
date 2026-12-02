@@ -89,8 +89,14 @@ for n in tree.body:
     seen.add(nm)
     chunk = lines[prev_end : n.end_lineno]
     chunk = [l for l in chunk if not l.startswith("# -----")]  # section markers: replaced by module docstrings
+    end = n.end_lineno
+    # a statement ending in an inline comment keeps the comment lines that continue it (no blank line between)
+    if "#" in lines[end - 1]:
+        while end < len(lines) and lines[end].lstrip().startswith("#") and not lines[end].startswith("# -----"):
+            chunk.append(lines[end])
+            end += 1
     segments[where[nm]].append(("".join(chunk), n, nm))
-    prev_end = n.end_lineno
+    prev_end = end
 missing = set(where) - seen
 assert not missing, f"planned but not found: {missing}"
 

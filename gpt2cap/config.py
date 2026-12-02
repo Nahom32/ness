@@ -8,6 +8,8 @@ DEV = "cuda" if torch.cuda.is_available() else "cpu"
 AUTOCAST = DEV == "cuda"
 KV_CACHE = True
 CKPT_HALF = False  # checkpoints keep Adam's moments in 32 bits, so a resumed arm repeats an uninterrupted one
+# exactly; True: in bfloat16 as in runs 24-26 (half the size; over a whole stream a resumed arm
+# can end 1e-5 nats or more away from an uninterrupted one)
 
 
 def now():

@@ -117,5 +117,50 @@ mods["config"].KV_CACHE = False
 src = open(mods["dreams"].__file__).read()
 assert "config.KV_CACHE" in src and mods["dreams"].config.KV_CACHE is False
 
+# comments: every two adjacent non-blank lines of the original (after its imports) are adjacent in some module, so
+# no comment was separated from the code it belongs to (the syntax-tree check above cannot see comments)
+import re
+
+
+def norm_line(l):
+    return re.sub(r"\bconfig\.(" + "|".join(FLAGS) + r")\b", r"\1", l.rstrip())
+
+
+def pairs(text_lines):
+    out = set()
+    for a, b in zip(text_lines, text_lines[1:]):
+        if a.strip() and b.strip():
+            out.add((norm_line(a), norm_line(b)))
+    return out
+
+
+orig_lines = open(ORIG).read().splitlines()
+body = [n for n in ast.parse("\n".join(orig_lines)).body if not isinstance(n, (ast.Expr, ast.Import, ast.ImportFrom))]
+# the split points: between one top-level statement (with any comment lines continuing its inline comment) and the
+# next (with the comment lines directly above it); lines are 1-based
+cuts = set()
+for prev, n in zip(body, body[1:]):
+    end = prev.end_lineno
+    if "#" in orig_lines[end - 1]:
+        while end < n.lineno - 1 and orig_lines[end].lstrip().startswith("#"):
+            end += 1
+    cuts.add(end)  # the pair (end, end + 1) may be split
+want = set()
+for i in range(body[0].lineno - 1, len(orig_lines) - 1):
+    a, b = orig_lines[i], orig_lines[i + 1]
+    if a.strip() and b.strip() and (i + 1) not in cuts and not (a.startswith("# -----") or b.startswith("# -----")):
+        want.add((norm_line(a), norm_line(b)))
+have = set()
+for f in os.listdir(pkg_dir):
+    if f.endswith(".py"):
+        t = open(os.path.join(pkg_dir, f)).read()
+        t = re.sub(r"\n *from \.day import run_day_arm[^\n]*\n\n", "\n", t)  # the one inserted line
+        have |= pairs(t.splitlines())
+lost = sorted(want - have)
+for a, b in lost[:10]:
+    errors.append(f"lines no longer adjacent: {a.strip()[:60]!r} / {b.strip()[:60]!r}")
+print(f"[5] {len(want)} pairs of adjacent lines (comments included) kept together: "
+      f"{'all' if not lost else f'{len(lost)} separated'}")
+
 print("\nERRORS:\n  " + "\n  ".join(errors) if errors else "\nOK: no differences")
 sys.exit(1 if errors else 0)

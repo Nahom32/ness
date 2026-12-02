@@ -5,8 +5,6 @@ import torch.nn.functional as F
 from . import config
 
 
-# exactly; True: in bfloat16 as in runs 24-26 (half the size; over a whole stream a resumed arm
-# can end 1e-5 nats or more away from an uninterrupted one)
 _FROZEN_LP = {}
 POS_BUCKETS = ((0, 16), (16, 32), (32, 64), (64, 128), (128, 100000))
 
