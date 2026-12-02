@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gpt2cap"
+version = "31.0.0"
+description = "Continual learning on GPT-2: learning by day, dreaming at night (run 31)"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "torch>=1.13",          # torch.load(weights_only=...), bfloat16 autocast
+    "transformers>=4.30",   # GPT2Model; both the tuple and the Cache-object KV formats are handled
+    "numpy>=1.21",          # reports
+    "matplotlib>=3.5",      # figures
+]
+
+[tool.setuptools]
+packages = ["gpt2cap"]

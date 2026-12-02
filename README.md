@@ -78,7 +78,8 @@ These are estimates from the code, not measurements. Each night's record holds t
   seed on one modern GPU, multiplied by the arms and seeds run. CPU is impractical.
 - **Disk:** about 4-6 GB per checkpoint for a whole-model arm. `config.CKPT_HALF = True` halves that, but then a
   resumed arm no longer matches an uninterrupted one exactly.
-- **Python packages:** `torch`, `transformers`, `numpy`, `matplotlib`.
+- **Python packages:** `torch`, `transformers`, `numpy`, `matplotlib` (Python 3.9+). Install them and the package
+  with `pip install -r requirements.txt`. On a GPU machine, install the torch build for your CUDA version first.
 
 ## Tools
 

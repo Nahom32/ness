@@ -1,0 +1,4 @@
+# The dependencies are listed once, in pyproject.toml. This installs the gpt2cap package (editable) and them:
+#   pip install -r requirements.txt
+# On a CUDA machine, install the torch build for your CUDA version first (https://pytorch.org/get-started/locally/).
+-e .
